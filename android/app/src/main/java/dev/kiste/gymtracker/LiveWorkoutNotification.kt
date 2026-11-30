@@ -149,7 +149,7 @@ object LiveWorkoutNotification {
      * Samsung draws the workout timer right after the title with no space; two em spaces keep them apart.
      * Invisible where the timer is not shown (Now Bar).
      */
-    private fun gap(title: String) = "$title  "
+    private fun gap(title: String) = title + "\u2003\u2003"
 
     private fun clock(seconds: Long) = "%d:%02d".format(seconds / 60, seconds % 60)
 
