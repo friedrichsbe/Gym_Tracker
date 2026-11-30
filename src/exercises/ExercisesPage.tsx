@@ -375,70 +375,70 @@ function ExerciseForm({
           </div>
         </section>
 
+        {existing && (
+          <section className="form-section" aria-label="Manage">
+            <h3 className="section-label">Manage</h3>
+            <p className="hint">
+              {u
+                ? `Used in ${u.workouts} workouts (${u.sets} sets) and ${u.presets} presets.`
+                : 'Not used in any workout yet.'}
+            </p>
+            {!existing.archivedAt && (
+              <button type="button" className="btn block" onClick={() => setMerging(true)}>
+                Merge into another exercise…
+              </button>
+            )}
+            {existing.archivedAt && (
+              <button
+                type="button"
+                className="btn block"
+                onClick={() =>
+                  void guard(async () => {
+                    await unarchiveExercise(existing.id)
+                    onDone()
+                  })
+                }
+              >
+                Restore exercise
+              </button>
+            )}
+            {existing.archivedAt ? (
+              <button type="button" className="btn ghost danger-text block" onClick={() => setDeleting(true)}>
+                <IconTrash />
+                Delete permanently…
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn ghost danger-text block"
+                onClick={() =>
+                  void guard(async () => {
+                    await archiveExercise(existing.id)
+                    show(`“${existing.name}” archived`, {
+                      actionLabel: 'Undo',
+                      onAction: () => void guard(() => unarchiveExercise(existing.id)),
+                    })
+                    onDone()
+                  })
+                }
+              >
+                Archive exercise
+              </button>
+            )}
+            <p className="hint">
+              {existing.archivedAt
+                ? 'Restoring brings it back to the pickers. Deleting removes it for good.'
+                : 'Merging is for duplicates. Archiving hides it from pickers; workouts and statistics stay intact.'}
+            </p>
+          </section>
+        )}
+
         <div className="sticky-bottom">
           <button type="submit" className="btn primary big" disabled={!name.trim() || restInvalid}>
             {existing ? 'Save' : 'Create exercise'}
           </button>
         </div>
       </form>
-
-      {existing && (
-        <section className="form-section" aria-label="Manage">
-          <h3 className="section-label">Manage</h3>
-          <p className="hint">
-            {u
-              ? `Used in ${u.workouts} workouts (${u.sets} sets) and ${u.presets} presets.`
-              : 'Not used in any workout yet.'}
-          </p>
-          {!existing.archivedAt && (
-            <button type="button" className="btn block" onClick={() => setMerging(true)}>
-              Merge into another exercise…
-            </button>
-          )}
-          {existing.archivedAt && (
-            <button
-              type="button"
-              className="btn block"
-              onClick={() =>
-                void guard(async () => {
-                  await unarchiveExercise(existing.id)
-                  onDone()
-                })
-              }
-            >
-              Restore exercise
-            </button>
-          )}
-          {existing.archivedAt ? (
-            <button type="button" className="btn ghost danger-text block" onClick={() => setDeleting(true)}>
-              <IconTrash />
-              Delete permanently…
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn ghost danger-text block"
-              onClick={() =>
-                void guard(async () => {
-                  await archiveExercise(existing.id)
-                  show(`“${existing.name}” archived`, {
-                    actionLabel: 'Undo',
-                    onAction: () => void guard(() => unarchiveExercise(existing.id)),
-                  })
-                  onDone()
-                })
-              }
-            >
-              Archive exercise
-            </button>
-          )}
-          <p className="hint">
-            {existing.archivedAt
-              ? 'Restoring brings it back to the pickers. Deleting removes it for good.'
-              : 'Merging is for duplicates. Archiving hides it from pickers; workouts and statistics stay intact.'}
-          </p>
-        </section>
-      )}
 
       {existing && (
         <Sheet open={deleting} title={`Delete “${existing.name}”?`} onClose={() => setDeleting(false)}>
