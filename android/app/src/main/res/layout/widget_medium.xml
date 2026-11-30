@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Last workout", narrow sizes: stats; with more height also the exercise list and the week footer.
+     Generated structure, kept in sync with LastWorkoutWidget.kt. RemoteViews: framework layouts/views only;
+     default colors are the "System" widget theme, fixed themes recolor in code. Texts default to the empty state. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
+
+    <LinearLayout
+        android:id="@+id/widget_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_dot" />
+
+            <TextView
+                android:id="@+id/widget_label"
+                style="@style/WidgetLabel"
+                android:layout_width="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/widget_date"
+                style="@style/WidgetDate"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_title"
+            style="@style/WidgetTitle"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:id="@+id/widget_subtitle"
+            style="@style/WidgetSubtitle"
+            android:layout_marginTop="2dp" />
+
+        <LinearLayout
+            android:id="@+id/widget_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_sets_value"
+                    style="@style/WidgetStatValue" />
+
+                <TextView
+                    android:id="@+id/widget_sets_label"
+                    style="@style/WidgetStatLabel"
+                    android:text="@string/widget_sets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.4"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_volume_value"
+                    style="@style/WidgetStatValue" />
+
+                <TextView
+                    android:id="@+id/widget_volume_label"
+                    style="@style/WidgetStatLabel"
+                    android:text="@string/widget_volume" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.2"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_duration_value"
+                    style="@style/WidgetStatValue" />
+
+                <TextView
+                    android:id="@+id/widget_duration_label"
+                    style="@style/WidgetStatLabel"
+                    android:text="@string/widget_duration" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_exercises"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_1"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_1"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_2"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_2"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_3"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_3"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_4"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_4"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_5"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_5"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_ex_row_6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/widget_ex_name_6"
+                    style="@style/WidgetExerciseName" />
+
+                <TextView
+                    android:id="@+id/widget_ex_sets_6"
+                    style="@style/WidgetExerciseSets" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widget_ex_more"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_footer"
+            style="@style/WidgetFooter"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

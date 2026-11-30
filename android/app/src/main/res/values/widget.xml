@@ -2,21 +2,104 @@
 <resources>
     <dimen name="widget_radius">20dp</dimen>
 
+    <!-- Default colors are the "System" widget theme (night-aware, widget_colors.xml);
+         the fixed Light/Dark themes recolor the views in LastWorkoutWidget.kt. -->
+    <style name="WidgetLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:text">@string/widget_label</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/widget_muted</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="WidgetDate">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_accent_text</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="WidgetTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:text">@string/widget_empty_title</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="WidgetSubtitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:text">@string/widget_empty_subtitle</item>
+        <item name="android:textColor">@color/widget_text_2</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <style name="WidgetStatValue">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">@color/app_text</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
     <style name="WidgetStatLabel">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">@color/app_muted</item>
+        <item name="android:textColor">@color/widget_muted</item>
         <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="WidgetExerciseName">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="WidgetExerciseSets">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="WidgetFooter">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/widget_text_2</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Widget settings screen (WidgetConfigActivity): a dialog over the launcher, following the system theme. -->
+    <style name="WidgetConfigTheme" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="colorPrimary">@color/app_accent</item>
+        <item name="colorAccent">@color/app_accent</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">92%</item>
     </style>
 </resources>

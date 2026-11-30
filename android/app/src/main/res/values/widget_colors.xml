@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget palettes (src/index.css light/dark). Explicit Light/Dark themes use these via code; "System" uses the
+     widget_* aliases below, which values-night/widget_colors.xml points at the dark set. -->
+<resources>
+    <color name="widget_light_surface">#FFFFFF</color>
+    <color name="widget_light_border">#1714161A</color>
+    <color name="widget_light_text">#16181B</color>
+    <color name="widget_light_text_2">#464C53</color>
+    <color name="widget_light_muted">#61686F</color>
+    <color name="widget_light_accent_text">#B4480F</color>
+
+    <color name="widget_dark_surface">#1A1D20</color>
+    <color name="widget_dark_border">#14FFFFFF</color>
+    <color name="widget_dark_text">#ECEEF0</color>
+    <color name="widget_dark_text_2">#B2B8BE</color>
+    <color name="widget_dark_muted">#8B9298</color>
+    <color name="widget_dark_accent_text">#E9743F</color>
+
+    <color name="widget_surface">@color/widget_light_surface</color>
+    <color name="widget_border">@color/widget_light_border</color>
+    <color name="widget_text">@color/widget_light_text</color>
+    <color name="widget_text_2">@color/widget_light_text_2</color>
+    <color name="widget_muted">@color/widget_light_muted</color>
+    <color name="widget_accent_text">@color/widget_light_accent_text</color>
+</resources>

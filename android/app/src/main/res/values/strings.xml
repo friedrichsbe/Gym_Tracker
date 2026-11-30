@@ -7,13 +7,45 @@
 
     <!-- Widget "Last workout" -->
     <string name="widget_name">Last workout</string>
-    <string name="widget_description">Your most recent workout at a glance</string>
+    <string name="widget_description">Your most recent workout, this week and your streak at a glance</string>
     <string name="widget_label">Last workout</string>
     <string name="widget_empty_title">No workout yet</string>
     <string name="widget_empty_subtitle">Tap to start your first workout</string>
     <string name="widget_sets">Sets</string>
     <string name="widget_volume">Volume</string>
     <string name="widget_duration">Duration</string>
+    <string name="widget_this_week">This week</string>
+    <string name="widget_streak">Streak</string>
     <string name="widget_minutes">%d min</string>
     <string name="widget_hours_minutes">%1$d:%2$02d h</string>
+    <string name="widget_weeks_short">%d wk</string>
+    <string name="widget_more">+%d more</string>
+    <plurals name="widget_sets_count">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <plurals name="widget_exercises_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+    <plurals name="widget_footer_week">
+        <item quantity="one">%d workout this week</item>
+        <item quantity="other">%d workouts this week</item>
+    </plurals>
+    <plurals name="widget_footer_streak">
+        <item quantity="one">%d-week streak</item>
+        <item quantity="other">%d-week streak</item>
+    </plurals>
+
+    <!-- Widget settings -->
+    <string name="widget_config_title">Widget settings</string>
+    <string name="widget_config_theme">Theme</string>
+    <string name="widget_theme_system">System</string>
+    <string name="widget_theme_light">Light</string>
+    <string name="widget_theme_dark">Dark</string>
+    <string name="widget_config_transparency">Background transparency</string>
+    <string name="widget_percent">%d%%</string>
+    <string name="widget_config_hint">Change these later: long-press the widget and pick its settings.</string>
+    <string name="widget_config_cancel">Cancel</string>
+    <string name="widget_config_save">Save</string>
 </resources>

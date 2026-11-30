@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x2 by default, resizable down to a one-row compact variant. -->
+<!-- 4x2 by default, resizable from a one-row compact variant up to a large card with the exercise list.
+     The settings screen (theme, transparency) opens when the widget is added and, on Android 12+, via its
+     long-press menu (reconfigurable). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="dev.kiste.gymtracker.WidgetConfigActivity"
     android:description="@string/widget_description"
-    android:initialLayout="@layout/widget_last_workout"
+    android:initialLayout="@layout/widget_medium"
     android:minWidth="250dp"
     android:minHeight="110dp"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:previewImage="@mipmap/ic_launcher"
-    android:previewLayout="@layout/widget_last_workout"
+    android:previewLayout="@layout/widget_wide"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />
