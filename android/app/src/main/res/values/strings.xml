@@ -37,6 +37,28 @@
         <item quantity="other">%d-week streak</item>
     </plurals>
 
+    <!-- Widget "Activity" (heatmap) -->
+    <string name="widget_heatmap_name">Activity</string>
+    <string name="widget_heatmap_description">Your training days of the last months as a heatmap</string>
+    <string name="widget_heatmap_label">Activity</string>
+    <plurals name="widget_heatmap_week">
+        <item quantity="one">%d this week</item>
+        <item quantity="other">%d this week</item>
+    </plurals>
+    <plurals name="widget_heatmap_total">
+        <item quantity="one">%1$d workout in %2$d weeks</item>
+        <item quantity="other">%1$d workouts in %2$d weeks</item>
+    </plurals>
+
+    <!-- Live workout notification -->
+    <string name="live_channel">Active workout</string>
+    <string name="live_channel_description">Next set and rest countdown while a workout is running</string>
+    <string name="live_rest">Rest</string>
+    <string name="live_next">Next: %s</string>
+    <string name="live_set">%1$s · Set %2$d/%3$d</string>
+    <string name="live_progress">%1$d/%2$d sets</string>
+    <string name="live_all_done">All sets done</string>
+
     <!-- Widget settings -->
     <string name="widget_config_title">Widget settings</string>
     <string name="widget_config_theme">Theme</string>

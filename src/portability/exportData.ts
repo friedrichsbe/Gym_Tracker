@@ -56,6 +56,7 @@ export async function buildExport(): Promise<ExportFile> {
       restDefaultSeconds: settings.restDefaultSeconds,
       restVibrate: settings.restVibrate,
       restSound: settings.restSound,
+      liveNotification: settings.liveNotification,
       autoAddNextSet: settings.autoAddNextSet,
       swipeHistoryLeft: settings.swipeHistoryLeft,
       swipeHistoryRight: settings.swipeHistoryRight,

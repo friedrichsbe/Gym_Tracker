@@ -57,6 +57,16 @@ export function RestTimerPanel() {
         />
         <span>Play a sound when the rest is over</span>
       </label>
+      {__NATIVE__ && (
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={settings.liveNotification}
+            onChange={(e) => void guard(() => updateSettings({ liveNotification: e.target.checked }))}
+          />
+          <span>Show the workout as a live notification (next set and rest countdown)</span>
+        </label>
+      )}
       <p className="hint">
         Vibration and sound only work while the app is open on screen — web apps cannot ring in the background. When you
         come back, the timer shows the correct time left.

@@ -32,6 +32,28 @@
         <item quantity="other">%d Wochen in Folge</item>
     </plurals>
 
+    <!-- Widget "Aktivität" (Heatmap) -->
+    <string name="widget_heatmap_name">Aktivität</string>
+    <string name="widget_heatmap_description">Deine Trainingstage der letzten Monate als Heatmap</string>
+    <string name="widget_heatmap_label">Aktivität</string>
+    <plurals name="widget_heatmap_week">
+        <item quantity="one">%d diese Woche</item>
+        <item quantity="other">%d diese Woche</item>
+    </plurals>
+    <plurals name="widget_heatmap_total">
+        <item quantity="one">%1$d Training in %2$d Wochen</item>
+        <item quantity="other">%1$d Trainings in %2$d Wochen</item>
+    </plurals>
+
+    <!-- Live-Benachrichtigung -->
+    <string name="live_channel">Laufendes Training</string>
+    <string name="live_channel_description">Nächster Satz und Pausen-Countdown während eines Trainings</string>
+    <string name="live_rest">Pause</string>
+    <string name="live_next">Weiter: %s</string>
+    <string name="live_set">%1$s · Satz %2$d/%3$d</string>
+    <string name="live_progress">%1$d/%2$d Sätze</string>
+    <string name="live_all_done">Alle Sätze erledigt</string>
+
     <!-- Widget-Einstellungen -->
     <string name="widget_config_title">Widget-Einstellungen</string>
     <string name="widget_config_theme">Design</string>

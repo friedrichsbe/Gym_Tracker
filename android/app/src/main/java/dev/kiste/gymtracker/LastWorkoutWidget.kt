@@ -1,18 +1,15 @@
 package dev.kiste.gymtracker
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -62,8 +59,6 @@ class LastWorkoutWidget : AppWidgetProvider() {
 
     /** What a size shows. [rows]: exercise-list lines (0 = none, the "+N more" line included). */
     private data class Spec(val kind: Kind, val meta: Boolean = false, val rows: Int = 0, val footer: Boolean = false)
-
-    private class Palette(val text: Int, val text2: Int, val muted: Int, val accentText: Int, val border: Int)
 
     companion object {
         private const val PREFS = "gym_tracker_widgets"
@@ -182,7 +177,7 @@ class LastWorkoutWidget : AppWidgetProvider() {
                 Kind.WIDE -> R.layout.widget_wide
             }
             val v = RemoteViews(context.packageName, layout)
-            v.setOnClickPendingIntent(R.id.widget_root, openApp(context))
+            v.setOnClickPendingIntent(R.id.widget_root, WidgetLook.openApp(context))
             applyLook(context, v, settings)
             if (workout == null) {
                 v.setTextViewText(R.id.widget_date, "")
@@ -290,22 +285,8 @@ class LastWorkoutWidget : AppWidgetProvider() {
 
         /** Card drawable + opacity; fixed themes also recolor the texts (System keeps the night-aware defaults). */
         private fun applyLook(context: Context, v: RemoteViews, settings: WidgetSettings) {
-            val (background, palette) = when (settings.theme) {
-                WidgetSettings.Theme.SYSTEM -> R.drawable.widget_bg to null
-                WidgetSettings.Theme.LIGHT -> R.drawable.widget_bg_light to Palette(
-                    color(context, R.color.widget_light_text), color(context, R.color.widget_light_text_2),
-                    color(context, R.color.widget_light_muted), color(context, R.color.widget_light_accent_text),
-                    color(context, R.color.widget_light_border),
-                )
-                WidgetSettings.Theme.DARK -> R.drawable.widget_bg_dark to Palette(
-                    color(context, R.color.widget_dark_text), color(context, R.color.widget_dark_text_2),
-                    color(context, R.color.widget_dark_muted), color(context, R.color.widget_dark_accent_text),
-                    color(context, R.color.widget_dark_border),
-                )
-            }
-            v.setImageViewResource(R.id.widget_bg, background)
-            v.setInt(R.id.widget_bg, "setImageAlpha", settings.backgroundAlpha)
-            if (palette == null) return
+            WidgetLook.applyCard(v, settings)
+            val palette = WidgetLook.palette(context, settings.theme) ?: return
             TEXT_IDS.forEach { v.setTextColor(it, palette.text) }
             TEXT2_IDS.forEach { v.setTextColor(it, palette.text2) }
             MUTED_IDS.forEach { v.setTextColor(it, palette.muted) }
@@ -313,21 +294,10 @@ class LastWorkoutWidget : AppWidgetProvider() {
             v.setInt(R.id.widget_divider, "setBackgroundColor", palette.border)
         }
 
-        private fun color(context: Context, id: Int) = ContextCompat.getColor(context, id)
-
         private fun duration(context: Context, seconds: Long): String {
             val minutes = (seconds / 60.0).roundToLong()
             return if (minutes < 60) context.getString(R.string.widget_minutes, minutes)
             else context.getString(R.string.widget_hours_minutes, minutes / 60, minutes % 60)
-        }
-
-        private fun openApp(context: Context): PendingIntent {
-            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-                ?: Intent(context, MainActivity::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-            return PendingIntent.getActivity(
-                context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
         }
     }
 }

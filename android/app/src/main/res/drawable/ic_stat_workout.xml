@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon of the live workout notification: a dumbbell, white on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,9.5h1.5v-2a1,1 0,0 1,1 -1h1a1,1 0,0 1,1 1v3.5h9v-3.5a1,1 0,0 1,1 -1h1a1,1 0,0 1,1 1v2h1.5a1,1 0,0 1,1 1v3a1,1 0,0 1,-1 1h-1.5v2a1,1 0,0 1,-1 1h-1a1,1 0,0 1,-1 -1v-3.5h-9v3.5a1,1 0,0 1,-1 1h-1a1,1 0,0 1,-1 -1v-2h-1.5a1,1 0,0 1,-1 -1v-3a1,1 0,0 1,1 -1z" />
+</vector>

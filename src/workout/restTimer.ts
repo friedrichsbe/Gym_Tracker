@@ -61,14 +61,17 @@ export function formatClock(totalSeconds: number): string {
   return `${m}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
+/** Current timer outside React (native live notification). */
+export const getRest = (): RestState | null => state
+
+/** Calls `cb` on every start/adjust/stop; returns the unsubscribe function. */
+export function subscribeRest(cb: () => void): () => void {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+
 export function useRestTimer(): RestState | null {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb)
-      return () => listeners.delete(cb)
-    },
-    () => state,
-  )
+  return useSyncExternalStore(subscribeRest, getRest)
 }
 
 /** Test helper: forget in-memory state. */

@@ -13,7 +13,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
 /**
- * Settings of one "Last workout" widget: theme (System / Light / Dark) and background transparency, with a live
+ * Settings of one home-screen widget ("Last workout" or "Activity"): theme (System / Light / Dark) and background transparency, with a live
  * preview. The launcher opens it when the widget is added and, on Android 12+, from the widget's long-press menu
  * (widgetFeatures="reconfigurable"). Cancel while adding removes the new widget again (launcher behavior).
  */
@@ -76,13 +76,20 @@ class WidgetConfigActivity : AppCompatActivity() {
         findViewById<Button>(R.id.config_cancel).setOnClickListener { finish() }
         findViewById<Button>(R.id.config_save).setOnClickListener {
             WidgetSettings.save(this, widgetId, settings)
-            LastWorkoutWidget.update(this, AppWidgetManager.getInstance(this), widgetId)
+            val manager = AppWidgetManager.getInstance(this)
+            if (isHeatmap) HeatmapWidget.update(this, manager, widgetId)
+            else LastWorkoutWidget.update(this, manager, widgetId)
             setResult(RESULT_OK, resultIntent())
             finish()
         }
 
         // The preview's size is known after the first layout pass.
         preview.post { renderPreview() }
+    }
+
+    /** Both widget kinds share this screen; the preview and redraw go to the one being configured. */
+    private val isHeatmap by lazy {
+        AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider?.className == HeatmapWidget::class.java.name
     }
 
     private fun resultIntent() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
@@ -95,7 +102,9 @@ class WidgetConfigActivity : AppCompatActivity() {
         if (width <= 0f || height <= 0f) return
         preview.removeAllViews()
         try {
-            preview.addView(LastWorkoutWidget.preview(this, settings, width, height).apply(this, preview))
+            val views = if (isHeatmap) HeatmapWidget.preview(this, settings, width, height)
+            else LastWorkoutWidget.preview(this, settings, width, height)
+            preview.addView(views.apply(this, preview))
         } catch (e: Exception) {
             // A preview is a nicety; never let it block saving the settings.
         }

@@ -164,6 +164,7 @@ export const settingsSchema = z
     restDefaultSeconds: z.number().int().min(5).max(1800),
     restVibrate: z.boolean(),
     restSound: z.boolean(),
+    liveNotification: z.boolean(),
     autoAddNextSet: z.boolean(),
     autoLocation: z.boolean(),
     swipeHistoryLeft: historySwipe,

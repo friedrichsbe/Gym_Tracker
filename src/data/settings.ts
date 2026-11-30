@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   restDefaultSeconds: 90,
   restVibrate: true,
   restSound: false,
+  liveNotification: true,
   autoAddNextSet: false,
   autoLocation: false,
   swipeHistoryLeft: 'delete',

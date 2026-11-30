@@ -228,6 +228,8 @@ export interface AppSettings {
   restDefaultSeconds: number
   restVibrate: boolean
   restSound: boolean
+  /** Android app: ongoing "live" notification with the next set and the rest countdown during a workout. */
+  liveNotification: boolean
   /** Completing the last set of an exercise adds a pre-filled next set. */
   autoAddNextSet: boolean
   /** Pre-select the nearest location (with saved coordinates) from the device position. Opt-in. */

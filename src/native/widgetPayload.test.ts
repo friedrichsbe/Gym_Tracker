@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createCustomExercise } from '../exercises/exerciseService'
 import { completeSet, finishWorkout, loadSessionView, startWorkout } from '../workout/workoutService'
-import { buildWidgetPayload, workoutsPerWeek } from './widgetPayload'
+import { buildHeatmapPayload, buildWidgetPayload, workoutsPerWeek } from './widgetPayload'
 
 describe('widget payload (last completed workout)', () => {
   it('is null without a completed workout (empty state), also while one is running', async () => {
@@ -33,6 +33,21 @@ describe('widget payload (last completed workout)', () => {
     expect(p!.endedAt).toBeGreaterThan(Date.now() - 60_000)
     // Survives the JSON hop to the native side unchanged.
     expect(JSON.parse(JSON.stringify(p))).toEqual(p)
+  })
+
+  it('heatmap: null without training, then levels and workouts per training day', async () => {
+    expect(await buildHeatmapPayload()).toBeNull()
+    const e = (await createCustomExercise({ name: 'Press' })).exercise
+    const s = await startWorkout({ exerciseIds: [e.id] })
+    const sets = (await loadSessionView(s.id))!.exercises[0].sets
+    await completeSet(sets[0].id, { weightValue: 40, reps: 10, setType: 'working' })
+    await finishWorkout({ sessionId: s.id })
+
+    const p = await buildHeatmapPayload()
+    expect(p?.v).toBe(1)
+    const days = Object.entries(p!.days)
+    expect(days).toHaveLength(1)
+    expect(days[0][1]).toEqual([1, 1])
   })
 
   it('counts workouts per Monday-based week of their start day', () => {

@@ -1,5 +1,16 @@
-import { dateKeyOf, startOfWeek, type DateKey } from '../analytics/analytics'
+import {
+  addDays,
+  dailyActivity,
+  dateKeyOf,
+  levelScale,
+  loadStatsData,
+  metricValue,
+  startOfWeek,
+  todayKey,
+  type DateKey,
+} from '../analytics/analytics'
 import { db } from '../data/db'
+import { getSettings } from '../data/settings'
 import { instant } from '../domain/time'
 import type { WeightUnit, WorkoutSession } from '../domain/types'
 import { summarizeSession } from '../workout/workoutService'
@@ -73,4 +84,30 @@ export async function buildWidgetPayload(): Promise<LastWorkoutPayload | null> {
     exerciseList,
     weeks: workoutsPerWeek(done),
   }
+}
+
+/** Weeks of history the heatmap widget gets; it shows as many of the latest as fit (about 26 at 4x2). */
+export const HEATMAP_WEEKS = 53
+
+/**
+ * What the Android "activity" heatmap widget shows: per training day its colour level (0–4, same quartile scale
+ * and "sets" metric as the Progress calendar) and the number of workouts. Days without a mark are left out.
+ */
+export interface HeatmapPayload {
+  v: 1
+  /** "YYYY-MM-DD" -> [level 1–4, workouts]. Only the last HEATMAP_WEEKS weeks. */
+  days: Record<DateKey, [number, number]>
+}
+
+export async function buildHeatmapPayload(today: DateKey = todayKey()): Promise<HeatmapPayload | null> {
+  const [data, settings] = await Promise.all([loadStatsData(), getSettings()])
+  const activity = dailyActivity(data, { includeWarmups: settings.includeWarmupsInStats })
+  if (activity.size === 0) return null
+  // Levels over all of history, like the calendar, so the widget and the app agree on a day's colour.
+  const level = levelScale([...activity.values()].map((d) => metricValue(d, 'sets')))
+  const from = addDays(startOfWeek(today), -7 * (HEATMAP_WEEKS - 1))
+  const days: HeatmapPayload['days'] = {}
+  for (const d of [...activity.values()].sort((a, b) => a.date.localeCompare(b.date)))
+    if (d.date >= from) days[d.date] = [level(metricValue(d, 'sets')), d.workouts]
+  return { v: 1, days }
 }

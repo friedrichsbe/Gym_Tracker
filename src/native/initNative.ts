@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app'
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { watchLiveWorkout } from './liveWorkout'
 import { syncWidget, watchWidget } from './widgetBridge'
 
 /**
@@ -29,6 +30,9 @@ export async function initNative() {
   watchWidget()
   void syncWidget(true)
   void App.addListener('pause', () => void syncWidget(true))
+
+  // Ongoing notification during a workout: next set, rest countdown (status-bar chip / Samsung Now Bar on Android 16).
+  watchLiveWorkout()
 
   // Give React a frame to paint before lifting the splash.
   requestAnimationFrame(() => void SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {}))
