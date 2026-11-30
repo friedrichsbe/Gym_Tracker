@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WidgetConfigActivity: live preview on a colorful stand-in wallpaper, theme and background transparency. -->
+<!-- WidgetConfigActivity: live preview on a stand-in wallpaper, theme as a segmented picker, transparency slider. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -8,120 +8,129 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="20dp"
-        android:paddingEnd="22dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="24dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="18dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/widget_config_title"
-            android:textAppearance="?android:attr/textAppearanceLarge" />
+            android:textColor="@color/widget_text"
+            android:textSize="22sp" />
 
         <FrameLayout
             android:id="@+id/config_preview"
             android:layout_width="match_parent"
-            android:layout_height="186dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/widget_config_wallpaper"
-            android:clipToOutline="true"
-            android:padding="14dp" />
+            android:layout_height="196dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/config_preview_bg"
+            android:padding="16dp" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/widget_config_theme"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textStyle="bold" />
+            style="@style/ConfigSectionLabel"
+            android:layout_marginTop="24dp"
+            android:text="@string/widget_config_theme" />
 
         <RadioGroup
             android:id="@+id/config_theme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/config_segment_group"
+            android:orientation="horizontal"
+            android:padding="4dp">
 
             <RadioButton
                 android:id="@+id/config_theme_system"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                style="@style/ConfigSegment"
                 android:text="@string/widget_theme_system" />
 
             <RadioButton
                 android:id="@+id/config_theme_light"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                style="@style/ConfigSegment"
                 android:text="@string/widget_theme_light" />
 
             <RadioButton
                 android:id="@+id/config_theme_dark"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                style="@style/ConfigSegment"
                 android:text="@string/widget_theme_dark" />
         </RadioGroup>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
+                style="@style/ConfigSectionLabel"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/widget_config_transparency"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textStyle="bold" />
+                android:text="@string/widget_config_transparency" />
 
             <TextView
                 android:id="@+id/config_transparency_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceSmall" />
+                android:background="@drawable/config_chip"
+                android:fontFamily="sans-serif-medium"
+                android:minWidth="52dp"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:gravity="center"
+                android:textColor="@color/widget_text"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <SeekBar
             android:id="@+id/config_transparency"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:max="20" />
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:max="20"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:progressDrawable="@drawable/config_slider_track"
+            android:splitTrack="false"
+            android:thumb="@drawable/config_slider_thumb" />
 
         <TextView
             android:id="@+id/config_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
+            android:lineSpacingExtra="2dp"
             android:text="@string/widget_config_hint"
-            android:textAppearance="?android:attr/textAppearanceSmall" />
+            android:textColor="@color/widget_muted"
+            android:textSize="13sp" />
 
         <LinearLayout
-            style="?attr/buttonBarStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="end"
+            android:layout_marginTop="20dp"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/config_cancel"
-                style="?attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_config_cancel" />
+                style="@style/ConfigButton"
+                android:background="@drawable/config_button_text"
+                android:text="@string/widget_config_cancel"
+                android:textColor="@color/widget_accent_text" />
 
             <Button
                 android:id="@+id/config_save"
-                style="?attr/buttonBarButtonStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_config_save" />
+                style="@style/ConfigButton"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/config_button_filled"
+                android:text="@string/widget_config_save"
+                android:textColor="@color/config_on_accent" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

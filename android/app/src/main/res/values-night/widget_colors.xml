@@ -6,4 +6,7 @@
     <color name="widget_text_2">@color/widget_dark_text_2</color>
     <color name="widget_muted">@color/widget_dark_muted</color>
     <color name="widget_accent_text">@color/widget_dark_accent_text</color>
+
+    <color name="config_surface">#1D2023</color>
+    <color name="config_track">#2C3034</color>
 </resources>

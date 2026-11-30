@@ -83,8 +83,10 @@ class WidgetConfigActivity : AppCompatActivity() {
             finish()
         }
 
-        // The preview's size is known after the first layout pass.
-        preview.post { renderPreview() }
+        // Draw the preview once the dialog has its size, and again if it changes (rotation, split screen).
+        preview.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) preview.post { renderPreview() }
+        }
     }
 
     /** Both widget kinds share this screen; the preview and redraw go to the one being configured. */

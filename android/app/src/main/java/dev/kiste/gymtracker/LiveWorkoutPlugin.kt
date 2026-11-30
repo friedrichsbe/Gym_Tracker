@@ -21,6 +21,16 @@ import com.getcapacitor.annotation.PermissionCallback
     permissions = [Permission(alias = "notifications", strings = [Manifest.permission.POST_NOTIFICATIONS])],
 )
 class LiveWorkoutPlugin : Plugin() {
+    override fun handleOnResume() {
+        super.handleOnResume()
+        LiveWorkoutNotification.appVisible = true
+    }
+
+    override fun handleOnPause() {
+        super.handleOnPause()
+        LiveWorkoutNotification.appVisible = false
+    }
+
     @PluginMethod
     fun update(call: PluginCall) {
         val payload = if (call.data.isNull("payload")) null else call.getString("payload")

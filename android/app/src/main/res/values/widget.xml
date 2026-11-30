@@ -94,12 +94,46 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- Widget settings screen (WidgetConfigActivity): a dialog over the launcher, following the system theme. -->
+    <!-- Widget settings screen (WidgetConfigActivity): a rounded card over the launcher, following the system theme. -->
     <style name="WidgetConfigTheme" parent="Theme.AppCompat.DayNight.Dialog">
         <item name="colorPrimary">@color/app_accent</item>
         <item name="colorAccent">@color/app_accent</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:windowMinWidthMajor">88%</item>
-        <item name="android:windowMinWidthMinor">92%</item>
+        <item name="android:windowBackground">@drawable/config_dialog_bg</item>
+        <item name="android:windowMinWidthMajor">90%</item>
+        <item name="android:windowMinWidthMinor">96%</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
+
+    <style name="ConfigSectionLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ConfigSegment">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/config_segment</item>
+        <item name="android:button">@null</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/config_segment_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ConfigButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:minWidth">96dp</item>
+        <item name="android:paddingStart">22dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
     </style>
 </resources>

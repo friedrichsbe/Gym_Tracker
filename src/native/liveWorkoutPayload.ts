@@ -30,6 +30,8 @@ export interface LiveWorkoutPayload {
   total: number
   /** Sets per exercise in workout order (the progress bar's segments). */
   segments: number[]
+  /** Vibrate when a rest is over (Settings → Rest timer); the notification does it while the app is not on screen. */
+  vibrate: boolean
   /** Running rest timer; the notification counts down to `endsAt`. */
   rest: { endsAt: number; durationSec: number } | null
 }
@@ -84,6 +86,7 @@ export async function buildLiveWorkoutPayload(): Promise<LiveWorkoutBase | null>
     done: sets.filter((s) => s.isCompleted).length,
     total: sets.length,
     segments: exercises.map(count).filter((n) => n > 0),
+    vibrate: settings.restVibrate,
   }
 }
 

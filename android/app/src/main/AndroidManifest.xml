@@ -63,6 +63,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Keeps the live workout notification ticking (rest countdown) while the app is in the background. -->
+        <service
+            android:name=".LiveWorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Running workout: live rest-timer countdown and next set in an ongoing notification" />
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -80,4 +90,7 @@
     <!-- Live workout notification (LiveWorkoutNotification.kt); "promoted" = Android 16 Live Update / Now Bar. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

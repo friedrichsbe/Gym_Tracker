@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Slider handle: accent dot with a ring in the dialog color, so it reads on both track parts. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/app_accent" />
+    <stroke android:width="4dp" android:color="@color/config_surface" />
+    <size android:width="26dp" android:height="26dp" />
+</shape>

@@ -1,65 +1,96 @@
 package dev.kiste.gymtracker
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
+import kotlin.math.ceil
 
 /**
  * Ongoing notification during a workout (payload: src/native/liveWorkoutPayload.ts, v = 1).
  *
- * Short on purpose. Resting: "Rest" with a native countdown, below it the next set. Otherwise: the next set
- * ("Bench Press · Set 3/4") with weight × reps and the workout progress, counting up the workout time.
- * The progress bar has one segment per exercise.
+ * Kept short so it also reads well in the status-bar chip and Samsung's Now Bar:
+ * - Resting: title "Rest 1:23" (ticks every second), text "Chest Press Machine · 4/4" (the next set), chip "1:23".
+ * - Working: title "Chest Press Machine · 3/4", text "63 kg × 10", chip = workout time.
+ * The small system timer next to the title always counts the total workout time; the progress bar has one segment
+ * per exercise. While a workout runs, LiveWorkoutService keeps the process alive so the countdown keeps ticking and
+ * the phone vibrates at the end of a rest even when the app is in the background.
  *
- * Android 16: asks to be "promoted" (Live Update) -> status-bar chip and, on Samsung One UI 8, the Now Bar on the
- * lock screen. Older versions show a normal ongoing notification.
+ * Android 16 asks to "promote" it (Live Update): status-bar chip, and the Now Bar on Samsung One UI 8.
  */
 object LiveWorkoutNotification {
+    const val ID = 4711
     private const val CHANNEL = "workout_live"
-    private const val ID = 4711
 
     private val handler = Handler(Looper.getMainLooper())
-    private var last: JSONObject? = null
-    private val restOver = Runnable { last?.let { render(appContext ?: return@Runnable, it) } }
     private var appContext: Context? = null
+    private var payload: JSONObject? = null
+    /** Rest end we already reacted to (vibration), so a re-render does not buzz twice. */
+    private var restHandled = 0L
+
+    /** Set by LiveWorkoutPlugin: while the app is on screen it vibrates itself, so we stay quiet. */
+    @Volatile var appVisible = false
+
+    private val tick = Runnable { appContext?.let { render(it) } }
 
     fun show(context: Context, json: String) {
-        val payload = try {
+        val p = try {
             JSONObject(json).takeIf { it.optInt("v") == 1 }
         } catch (e: Exception) {
             null
         } ?: return
         appContext = context.applicationContext
-        last = payload
-        render(context, payload)
+        payload = p
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        if (!LiveWorkoutService.running) {
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, LiveWorkoutService::class.java))
+                return // the service posts the notification via build() in onStartCommand
+            } catch (e: Exception) {
+                // Started from the background (not allowed on Android 12+): fall back to a plain notification.
+            }
+        }
+        render(context)
     }
 
     fun cancel(context: Context) {
-        handler.removeCallbacks(restOver)
-        last = null
+        handler.removeCallbacks(tick)
+        payload = null
+        context.stopService(Intent(context, LiveWorkoutService::class.java))
         NotificationManagerCompat.from(context).cancel(ID)
     }
 
-    private fun render(context: Context, p: JSONObject) {
-        val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return
+    /** Current notification, for LiveWorkoutService.startForeground; null when there is nothing to show. */
+    fun build(context: Context): Notification? {
+        val p = payload ?: return null
         ensureChannel(context)
-        handler.removeCallbacks(restOver)
-
+        handler.removeCallbacks(tick)
         val now = System.currentTimeMillis()
-        val restEnds = p.optJSONObject("rest")?.optLong("endsAt")?.takeIf { it > now }
+        val restEnds = p.optJSONObject("rest")?.optLong("endsAt") ?: 0L
+        val resting = restEnds > now
+
+        // Rest just ran out (not one that ended long ago, e.g. after a process restart): buzz once.
+        if (!resting && restEnds > restHandled && now - restEnds < 10_000) {
+            restHandled = restEnds
+            if (!appVisible && p.optBoolean("vibrate", true)) vibrate(context)
+        }
+
         val next = p.optJSONObject("next")
         val done = p.optInt("done")
         val total = p.optInt("total")
-
-        val setLine = next?.let {
-            context.getString(R.string.live_set, it.optString("exercise"), it.optInt("setNumber"), it.optInt("setCount"))
+        val exercise = next?.let {
+            context.getString(R.string.live_exercise, it.optString("exercise"), it.optInt("setNumber"), it.optInt("setCount"))
         }
         val target = next?.takeUnless { it.isNull("target") }?.optString("target")
         val progress = context.getString(R.string.live_progress, done, total)
@@ -67,34 +98,29 @@ object LiveWorkoutNotification {
         val b = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_workout)
             .setColor(WidgetLook.color(context, R.color.app_accent))
-            .setSubText(p.optString("title"))
             .setContentIntent(WidgetLook.openApp(context))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .setShowWhen(true)
-            .setUsesChronometer(true)
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setRequestPromotedOngoing(true)
+            // Total workout time, counted by the system UI.
+            .setWhen(p.optLong("startedAt", now))
+            .setShowWhen(true)
+            .setUsesChronometer(true)
 
-        if (restEnds != null) {
-            // Countdown runs in the system UI; at zero we switch to the "next set" view (if the process is alive,
-            // otherwise the app does it when it next runs).
-            b.setContentTitle(context.getString(R.string.live_rest))
-                .setContentText(
-                    if (setLine == null) context.getString(R.string.live_all_done)
-                    else context.getString(R.string.live_next, listOfNotNull(setLine, target).joinToString(" · ")),
-                )
-                .setWhen(restEnds)
-                .setChronometerCountDown(true)
-            handler.postDelayed(restOver, restEnds - now + 300)
+        if (resting) {
+            val clock = clock(ceil((restEnds - now) / 1000.0).toLong())
+            b.setContentTitle(context.getString(R.string.live_rest, clock))
+                .setContentText(exercise ?: context.getString(R.string.live_all_done))
+                .setShortCriticalText(clock)
+            // Next tick just after the next full second of the countdown.
+            handler.postDelayed(tick, ((restEnds - now) % 1000).let { if (it == 0L) 1000L else it } + 20)
         } else {
-            b.setContentTitle(setLine ?: context.getString(R.string.live_all_done))
-                .setContentText(listOfNotNull(target, progress).joinToString(" · "))
-                .setWhen(p.optLong("startedAt", now))
-                .setChronometerCountDown(false)
-            next?.let { b.setShortCriticalText("${it.optInt("setNumber")}/${it.optInt("setCount")}") }
+            b.setContentTitle(exercise ?: context.getString(R.string.live_all_done))
+                .setContentText(if (next == null) progress else target ?: progress)
         }
 
         val segments = p.optJSONArray("segments")
@@ -105,13 +131,36 @@ object LiveWorkoutNotification {
                 if (n > 0) style.addProgressSegment(NotificationCompat.ProgressStyle.Segment(n))
             }
             b.setStyle(style)
-            b.setProgress(total, done, false) // pre-Android 16 fallback bar
+            b.setProgress(total, done, false) // bar on Android 15 and older
         }
+        return b.build()
+    }
 
+    private fun render(context: Context) {
+        val n = build(context) ?: return
         try {
-            manager.notify(ID, b.build())
+            NotificationManagerCompat.from(context).notify(ID, n)
         } catch (e: SecurityException) {
-            // Permission revoked between the check and the post.
+            // Notification permission revoked meanwhile.
+        }
+    }
+
+    private fun clock(seconds: Long) = "%d:%02d".format(seconds / 60, seconds % 60)
+
+    private fun vibrate(context: Context) {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        } ?: return
+        // Same rhythm as the app's own rest-over buzz (RestTimerBar.tsx).
+        val pattern = longArrayOf(0, 200, 100, 200)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(pattern, -1)
         }
     }
 

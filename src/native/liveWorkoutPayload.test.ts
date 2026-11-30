@@ -41,6 +41,7 @@ describe('live workout notification payload', () => {
       done: 0,
       total: 0,
       segments: [],
+      vibrate: true,
     }
     const rest = { endsAt: 10_000, durationSec: 90, label: 'Bench' }
     expect(withRest(base, rest, 5_000).rest).toEqual({ endsAt: 10_000, durationSec: 90 })
