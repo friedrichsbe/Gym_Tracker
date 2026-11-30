@@ -21,8 +21,9 @@ import kotlin.math.ceil
  * Ongoing notification during a workout (payload: src/native/liveWorkoutPayload.ts, v = 1).
  *
  * Kept short so it also reads well in the status-bar chip and Samsung's Now Bar:
- * - Resting: title "Rest 1:23" (ticks every second), text "Chest Press Machine · 4/4" (the next set), chip "1:23".
- * - Working: title "Chest Press Machine · 3/4", text "63 kg × 10", chip = workout time.
+ * - Resting: title "Rest 1:23" (ticks every second), text "Chest Press Machine" (what comes after the rest).
+ * - Working: title "Chest Press Machine", text "63 kg × 10 · Set 3/4".
+ * The status-bar chip shows the workout time.
  * The small system timer next to the title always counts the total workout time; the progress bar has one segment
  * per exercise. While a workout runs, LiveWorkoutService keeps the process alive so the countdown keeps ticking and
  * the phone vibrates at the end of a rest even when the app is in the background.
@@ -89,9 +90,8 @@ object LiveWorkoutNotification {
         val next = p.optJSONObject("next")
         val done = p.optInt("done")
         val total = p.optInt("total")
-        val exercise = next?.let {
-            context.getString(R.string.live_exercise, it.optString("exercise"), it.optInt("setNumber"), it.optInt("setCount"))
-        }
+        val exercise = next?.optString("exercise")
+        val set = next?.let { context.getString(R.string.live_set, it.optInt("setNumber"), it.optInt("setCount")) }
         val target = next?.takeUnless { it.isNull("target") }?.optString("target")
         val progress = context.getString(R.string.live_progress, done, total)
 
@@ -111,16 +111,16 @@ object LiveWorkoutNotification {
             .setShowWhen(true)
             .setUsesChronometer(true)
 
+        // No short critical text: Samsung's Now Bar prints it next to the text line, which doubled the countdown.
         if (resting) {
             val clock = clock(ceil((restEnds - now) / 1000.0).toLong())
-            b.setContentTitle(context.getString(R.string.live_rest, clock))
+            b.setContentTitle(gap(context.getString(R.string.live_rest, clock)))
                 .setContentText(exercise ?: context.getString(R.string.live_all_done))
-                .setShortCriticalText(clock)
             // Next tick just after the next full second of the countdown.
             handler.postDelayed(tick, ((restEnds - now) % 1000).let { if (it == 0L) 1000L else it } + 20)
         } else {
-            b.setContentTitle(exercise ?: context.getString(R.string.live_all_done))
-                .setContentText(if (next == null) progress else target ?: progress)
+            b.setContentTitle(gap(exercise ?: context.getString(R.string.live_all_done)))
+                .setContentText(if (next == null) progress else listOfNotNull(target, set).joinToString(" · "))
         }
 
         val segments = p.optJSONArray("segments")
@@ -144,6 +144,12 @@ object LiveWorkoutNotification {
             // Notification permission revoked meanwhile.
         }
     }
+
+    /**
+     * Samsung draws the workout timer right after the title with no space; two em spaces keep them apart.
+     * Invisible where the timer is not shown (Now Bar).
+     */
+    private fun gap(title: String) = "$title  "
 
     private fun clock(seconds: Long) = "%d:%02d".format(seconds / 60, seconds % 60)
 

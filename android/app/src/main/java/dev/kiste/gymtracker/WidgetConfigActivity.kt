@@ -70,6 +70,13 @@ class WidgetConfigActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(bar: SeekBar) {}
         })
 
+        val style = findViewById<RadioGroup>(R.id.config_style)
+        style.check(if (settings.glass) R.id.config_style_glass else R.id.config_style_standard)
+        style.setOnCheckedChangeListener { _, checked ->
+            settings = settings.copy(glass = checked == R.id.config_style_glass)
+            renderPreview()
+        }
+
         // Only Android 12+ launchers offer "reconfigure" in the widget's menu.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) findViewById<View>(R.id.config_hint).visibility = View.GONE
 

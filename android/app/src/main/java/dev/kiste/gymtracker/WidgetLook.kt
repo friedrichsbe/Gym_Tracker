@@ -27,14 +27,14 @@ object WidgetLook {
         )
     }
 
-    /** Card drawable for the theme and its opacity, on the layout's `widget_bg` ImageView. */
+    /** Card drawable for theme and style (clear / glass) and its opacity, on the layout's `widget_bg` ImageView. */
     fun applyCard(v: RemoteViews, settings: WidgetSettings) {
         v.setImageViewResource(
             R.id.widget_bg,
             when (settings.theme) {
-                WidgetSettings.Theme.SYSTEM -> R.drawable.widget_bg
-                WidgetSettings.Theme.LIGHT -> R.drawable.widget_bg_light
-                WidgetSettings.Theme.DARK -> R.drawable.widget_bg_dark
+                WidgetSettings.Theme.SYSTEM -> if (settings.glass) R.drawable.widget_glass else R.drawable.widget_bg
+                WidgetSettings.Theme.LIGHT -> if (settings.glass) R.drawable.widget_glass_light else R.drawable.widget_bg_light
+                WidgetSettings.Theme.DARK -> if (settings.glass) R.drawable.widget_glass_dark else R.drawable.widget_bg_dark
             },
         )
         v.setInt(R.id.widget_bg, "setImageAlpha", settings.backgroundAlpha)

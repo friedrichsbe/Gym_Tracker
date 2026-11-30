@@ -101,6 +101,31 @@
             android:thumb="@drawable/config_slider_thumb" />
 
         <TextView
+            style="@style/ConfigSectionLabel"
+            android:layout_marginTop="18dp"
+            android:text="@string/widget_config_style" />
+
+        <RadioGroup
+            android:id="@+id/config_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/config_segment_group"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton
+                android:id="@+id/config_style_standard"
+                style="@style/ConfigSegment"
+                android:text="@string/widget_style_standard" />
+
+            <RadioButton
+                android:id="@+id/config_style_glass"
+                style="@style/ConfigSegment"
+                android:text="@string/widget_style_glass" />
+        </RadioGroup>
+
+        <TextView
             android:id="@+id/config_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
