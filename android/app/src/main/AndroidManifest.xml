@@ -87,6 +87,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Auto gym detection (navigator.geolocation in the WebView; Capacitor's BridgeWebChromeClient asks for these at
+         runtime). Coarse is enough (src/locations/locationService.ts); fine must be declared too, otherwise Capacitor's
+         prompt for both is denied outright. The user can pick "approximate" in the system dialog. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- Live workout notification (LiveWorkoutNotification.kt); "promoted" = Android 16 Live Update / Now Bar. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
