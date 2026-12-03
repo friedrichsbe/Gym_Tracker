@@ -125,10 +125,17 @@ object LiveWorkoutNotification {
 
         val segments = p.optJSONArray("segments")
         if (total > 0 && segments != null && segments.length() > 0) {
+            // One segment per exercise; the one the next set belongs to is accent-colored ("you are here"),
+            // the others keep the system color (filled = done, faded = still to come).
+            val current = if (p.isNull("current")) -1 else p.optInt("current", -1)
+            val accent = WidgetLook.color(context, R.color.app_accent)
             val style = NotificationCompat.ProgressStyle().setStyledByProgress(true).setProgress(done)
             for (i in 0 until segments.length()) {
                 val n = segments.optInt(i)
-                if (n > 0) style.addProgressSegment(NotificationCompat.ProgressStyle.Segment(n))
+                if (n <= 0) continue
+                val segment = NotificationCompat.ProgressStyle.Segment(n)
+                if (i == current) segment.setColor(accent)
+                style.addProgressSegment(segment)
             }
             b.setStyle(style)
             b.setProgress(total, done, false) // bar on Android 15 and older

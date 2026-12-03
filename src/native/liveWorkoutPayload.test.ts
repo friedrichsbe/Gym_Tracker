@@ -30,6 +30,13 @@ describe('live workout notification payload', () => {
     expect(p.done).toBe(1)
     expect(p.total).toBe(benchSets.length + view.exercises[1].sets.length)
     expect(p.segments).toEqual([benchSets.length, view.exercises[1].sets.length])
+    expect(p.current).toBe(0)
+
+    // Bench done: the highlight moves on to Row.
+    for (const s of benchSets.slice(1)) await completeSet(s.id, { weightValue: 80, reps: 8, setType: 'working' })
+    const after = (await buildLiveWorkoutPayload())!
+    expect(after.next).toMatchObject({ exercise: 'Row', setNumber: 1 })
+    expect(after.current).toBe(1)
   })
 
   it('adds a running rest and drops a finished one', () => {
@@ -41,6 +48,7 @@ describe('live workout notification payload', () => {
       done: 0,
       total: 0,
       segments: [],
+      current: null,
       vibrate: true,
     }
     const rest = { endsAt: 10_000, durationSec: 90, label: 'Bench' }

@@ -30,6 +30,8 @@ export interface LiveWorkoutPayload {
   total: number
   /** Sets per exercise in workout order (the progress bar's segments). */
   segments: number[]
+  /** Index into `segments` of the exercise the next set belongs to (highlighted); null when all sets are done. */
+  current: number | null
   /** Vibrate when a rest is over (Settings → Rest timer); the notification does it while the app is not on screen. */
   vibrate: boolean
   /** Running rest timer; the notification counts down to `endsAt`. */
@@ -73,6 +75,7 @@ export async function buildLiveWorkoutPayload(): Promise<LiveWorkoutBase | null>
   const sets = await db.sets.where('sessionId').equals(session.id).toArray()
   const next = nextSet(exercises, sets)
   const count = (we: WorkoutExercise) => sets.filter((s) => s.workoutExerciseId === we.id).length
+  const withSets = exercises.filter((we) => count(we) > 0)
   return {
     v: 1,
     startedAt: instant(session.startedAt),
@@ -85,7 +88,8 @@ export async function buildLiveWorkoutPayload(): Promise<LiveWorkoutBase | null>
     },
     done: sets.filter((s) => s.isCompleted).length,
     total: sets.length,
-    segments: exercises.map(count).filter((n) => n > 0),
+    segments: withSets.map(count),
+    current: next ? withSets.indexOf(next.we) : null,
     vibrate: settings.restVibrate,
   }
 }
