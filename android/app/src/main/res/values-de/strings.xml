@@ -52,6 +52,13 @@
     <string name="live_set">Satz %1$d/%2$d</string>
     <string name="live_progress">%1$d/%2$d Sätze</string>
     <string name="live_all_done">Alle Sätze erledigt</string>
+    <string name="live_cardio_running">Cardio · %s</string>
+    <string name="live_cardio_done">Cardio erledigt</string>
+    <plurals name="live_cardio_blocks">
+        <item quantity="one">%d Cardio-Block</item>
+        <item quantity="other">%d Cardio-Blöcke</item>
+    </plurals>
+    <string name="live_ready">Bereit zum Start</string>
 
     <!-- Widget-Einstellungen -->
     <string name="widget_config_title">Widget-Einstellungen</string>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { startCardio, stopCardio } from '../cardio/cardioService'
 import { updateSettings } from '../data/settings'
 import { createCustomExercise } from '../exercises/exerciseService'
 import { completeSet, finishWorkout, loadSessionView, startWorkout } from '../workout/workoutService'
@@ -39,11 +40,53 @@ describe('live workout notification payload', () => {
     expect(after.current).toBe(1)
   })
 
+  it('tracks running and completed cardio blocks before and after strength', async () => {
+    const bench = (await createCustomExercise({ name: 'Bench' })).exercise
+    const s = await startWorkout({ exerciseIds: [bench.id] })
+    const c1 = await startCardio({ sessionId: s.id, kind: 'treadmill', slot: 'start', now: '2026-03-02T07:00:00.000Z' })
+
+    const duringStart = (await buildLiveWorkoutPayload())!
+    expect(duringStart.cardio).toEqual({
+      name: 'Treadmill',
+      startedAt: Date.parse('2026-03-02T07:00:00.000Z'),
+      slot: 'start',
+    })
+    expect(duringStart.cardioDone).toBe(0)
+    expect(duringStart.current).toBeNull()
+
+    await stopCardio(c1.id, '2026-03-02T07:10:00.000Z')
+    const afterStart = (await buildLiveWorkoutPayload())!
+    expect(afterStart.cardio).toBeNull()
+    expect(afterStart.cardioDone).toBe(1)
+    expect(afterStart.current).toBe(0)
+
+    const view = (await loadSessionView(s.id))!
+    for (const set of view.exercises[0].sets) {
+      await completeSet(set.id, { weightValue: 60, reps: 8, setType: 'working' })
+    }
+    const c2 = await startCardio({ sessionId: s.id, kind: 'bike', slot: 'end', now: '2026-03-02T07:30:00.000Z' })
+    const duringEnd = (await buildLiveWorkoutPayload())!
+    expect(duringEnd.next).toBeNull()
+    expect(duringEnd.cardio).toEqual({
+      name: 'Indoor bike',
+      startedAt: Date.parse('2026-03-02T07:30:00.000Z'),
+      slot: 'end',
+    })
+    expect(duringEnd.cardioDone).toBe(1)
+
+    await stopCardio(c2.id, '2026-03-02T07:45:00.000Z')
+    const afterEnd = (await buildLiveWorkoutPayload())!
+    expect(afterEnd.cardio).toBeNull()
+    expect(afterEnd.cardioDone).toBe(2)
+  })
+
   it('adds a running rest and drops a finished one', () => {
     const base = {
-      v: 1 as const,
+      v: 2 as const,
       startedAt: 0,
       title: 'Workout',
+      cardio: null,
+      cardioDone: 0,
       next: null,
       done: 0,
       total: 0,

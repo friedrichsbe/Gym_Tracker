@@ -18,6 +18,8 @@ function load(): NameLang {
 
 let current: NameLang = load()
 
+export const getNameLang = (): NameLang => current
+
 export function setNameLang(next: NameLang) {
   current = next
   try {

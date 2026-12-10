@@ -1,8 +1,11 @@
+import { cardioName } from '../cardio/cardioKinds'
+import { isRunning } from '../cardio/cardioService'
 import { db } from '../data/db'
 import { getSettings } from '../data/settings'
 import { instant } from '../domain/time'
-import type { SetRecord, WorkoutExercise } from '../domain/types'
+import type { CardioSlot, SetRecord, WorkoutExercise } from '../domain/types'
 import { formatNumber, formatSetShort } from '../ui/format'
+import { getNameLang } from '../ui/lang'
 import type { RestState } from '../workout/restTimer'
 import { getActiveSession } from '../workout/workoutService'
 
@@ -11,11 +14,20 @@ import { getActiveSession } from '../workout/workoutService'
  * android/.../LiveWorkoutPlugin.kt). Plain data, testable on the web. Bump `v` when the shape changes.
  */
 export interface LiveWorkoutPayload {
-  v: 1
+  v: 2
   /** Workout start, epoch ms (the notification counts up from it while not resting). */
   startedAt: number
   /** "Day type · Preset", or "Workout". */
   title: string
+  /** Running cardio block, if any; takes precedence over `next` while active. */
+  cardio: {
+    name: string
+    /** Cardio start, epoch ms (the notification counts up from it). */
+    startedAt: number
+    slot: CardioSlot
+  } | null
+  /** Completed cardio blocks in this workout. */
+  cardioDone: number
   /** The next open set; null when every planned set is done. */
   next: {
     exercise: string
@@ -30,7 +42,7 @@ export interface LiveWorkoutPayload {
   total: number
   /** Sets per exercise in workout order (the progress bar's segments). */
   segments: number[]
-  /** Index into `segments` of the exercise the next set belongs to (highlighted); null when all sets are done. */
+  /** Index into `segments` of the exercise the next set belongs to (highlighted); null when all sets are done or cardio is running. */
   current: number | null
   /** Vibrate when a rest is over (Settings → Rest timer); the notification does it while the app is not on screen. */
   vibrate: boolean
@@ -69,17 +81,27 @@ function nextSet(exercises: WorkoutExercise[], sets: SetRecord[]): { we: Workout
 export async function buildLiveWorkoutPayload(): Promise<LiveWorkoutBase | null> {
   const [session, settings] = await Promise.all([getActiveSession(), getSettings()])
   if (!session || !settings.liveNotification) return null
-  const exercises = (await db.workoutExercises.where('sessionId').equals(session.id).toArray()).sort(
-    (a, b) => a.position - b.position,
-  )
-  const sets = await db.sets.where('sessionId').equals(session.id).toArray()
+  const [rawExercises, sets, cardioEntries] = await Promise.all([
+    db.workoutExercises.where('sessionId').equals(session.id).toArray(),
+    db.sets.where('sessionId').equals(session.id).toArray(),
+    db.cardio.where('sessionId').equals(session.id).toArray(),
+  ])
+  const exercises = rawExercises.sort((a, b) => a.position - b.position)
+  const runningCardio = cardioEntries.find(isRunning) ?? null
+  const cardioDone = cardioEntries.filter((c) => !isRunning(c)).length
   const next = nextSet(exercises, sets)
   const count = (we: WorkoutExercise) => sets.filter((s) => s.workoutExerciseId === we.id).length
   const withSets = exercises.filter((we) => count(we) > 0)
   return {
-    v: 1,
+    v: 2,
     startedAt: instant(session.startedAt),
     title: [session.dayTypeNameSnapshot, session.routineNameSnapshot].filter(Boolean).join(' · ') || 'Workout',
+    cardio: runningCardio && {
+      name: cardioName(runningCardio.kind, getNameLang()),
+      startedAt: instant(runningCardio.startedAt),
+      slot: runningCardio.slot,
+    },
+    cardioDone,
     next: next && {
       exercise: next.we.performedNameSnapshot,
       setNumber: next.set.setNumber,
@@ -89,7 +111,7 @@ export async function buildLiveWorkoutPayload(): Promise<LiveWorkoutBase | null>
     done: sets.filter((s) => s.isCompleted).length,
     total: sets.length,
     segments: withSets.map(count),
-    current: next ? withSets.indexOf(next.we) : null,
+    current: runningCardio ? null : next ? withSets.indexOf(next.we) : null,
     vibrate: settings.restVibrate,
   }
 }
