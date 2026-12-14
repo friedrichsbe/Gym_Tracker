@@ -15,6 +15,7 @@ import { BackupReminder } from '../settings/BackupReminder'
 import { formatDate, formatDurationShort, formatVolume } from '../ui/format'
 import { IconChevronRight, IconInbox, IconPin, IconSliders } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
+import { WrappedTeaser } from '../wrapped/WrappedTeaser'
 import { startWorkout, summarizeSession } from './workoutService'
 
 export function WorkoutHome() {
@@ -109,6 +110,7 @@ export function WorkoutHome() {
       </header>
       <UpdateBanner />
       <BackupReminder />
+      <WrappedTeaser />
       <MilestoneTiles />
 
       <section className="card home-start stack loose" aria-labelledby="start-label">

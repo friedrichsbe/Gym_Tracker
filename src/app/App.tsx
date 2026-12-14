@@ -19,6 +19,7 @@ import { StorageGuard } from './StorageGuard'
 
 // Charts and import/export (with its validation library) are only needed on demand.
 const ProgressPage = lazy(() => import('../analytics/ProgressPage').then((m) => ({ default: m.ProgressPage })))
+const WrappedPage = lazy(() => import('../wrapped/WrappedPage').then((m) => ({ default: m.WrappedPage })))
 const SettingsPage = lazy(() => import('../settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 
 function Shell() {
@@ -81,6 +82,7 @@ function Shell() {
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/history/:id" element={<SessionDetailPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/wrapped" element={<WrappedPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/:section" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
