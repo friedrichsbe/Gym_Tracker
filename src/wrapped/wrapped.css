@@ -226,10 +226,13 @@
 }
 .w-year {
   margin: 0;
-  font-size: clamp(6rem, 34vw, 11rem);
+  font-size: clamp(5rem, 27vw, 10rem);
   line-height: 0.9;
   font-weight: 900;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.05em;
+  /* background-clip only paints inside the box: room for the last glyph, which overhangs with negative tracking */
+  padding: 0 0.1em 0.04em 0.06em;
+  max-width: 100%;
   background: linear-gradient(120deg, #ffb347, #ff5e3a 45%, #ff2d95);
   -webkit-background-clip: text;
   background-clip: text;
@@ -569,4 +572,29 @@
   50% {
     background-position: 100% 50%;
   }
+}
+
+/* Final slide: same calm palette as the share image */
+.w-t-ink {
+  --w-bg: #0f0f11;
+  --w-a: #ff6a3d;
+  --w-b: #0f0f11;
+  --w-c: #0f0f11;
+}
+.w-t-ink .w-blobs span {
+  opacity: 0.12;
+}
+.w-t-ink .w-btn.primary {
+  background: #ff6a3d;
+  border-color: #ff6a3d;
+  color: #0f0f11;
+}
+.w-t-ink .w-btn {
+  border-color: rgba(244, 241, 234, 0.3);
+  color: #f4f1ea;
+}
+.w-t-ink .w-card-img {
+  box-shadow:
+    0 0 0 1px rgba(244, 241, 234, 0.12),
+    0 20px 60px rgba(0, 0, 0, 0.6);
 }

@@ -355,7 +355,7 @@ function buildSlides(s: WrappedStats, unit: WeightUnit, card: ReactNode): Slide[
     })
   }
 
-  slides.push({ id: 'summary', theme: 'w-t-intro', body: card })
+  slides.push({ id: 'summary', theme: 'w-t-ink', body: card })
   return slides
 }
 
