@@ -4,8 +4,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { formatMass } from '../achievements/achievements'
 import { useSettings } from '../data/hooks'
 import type { WeightUnit } from '../domain/types'
-import { IconShare, IconX } from '../ui/icons'
+import { IconDownload, IconShare, IconX } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
+import { saveImage } from './saveImage'
 import { renderShareCard } from './shareCard'
 import {
   computeWrapped,
@@ -15,6 +16,7 @@ import {
   PERSONAS,
   volumeComparison,
   WEEKDAYS,
+  yearAccent,
   type WrappedStats,
 } from './wrapped'
 import './wrapped.css'
@@ -377,7 +379,7 @@ export function WrappedPage() {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [image, setImage] = useState<{ url: string; blob: Blob } | null>(null)
-  const [sharing, setSharing] = useState(false)
+  const [busy, setBusy] = useState<'share' | 'save' | null>(null)
 
   useEffect(() => {
     if (!stats || stats.workouts === 0) return
@@ -394,22 +396,36 @@ export function WrappedPage() {
     }
   }, [stats, unit])
 
+  const filename = `gym-tracker-wrapped-${year}.png`
+
+  // Share: the system share sheet (browser without file sharing: a download).
   const share = useCallback(async () => {
-    if (!image || !stats) return
-    setSharing(true)
+    if (!image) return
+    setBusy('share')
     try {
       const { deliver } = await import('../portability/exportData')
-      const r = await deliver(
-        { blob: image.blob, filename: `gym-tracker-wrapped-${stats.year}.png` },
-        { share: true, isBackup: false },
-      )
+      const r = await deliver({ blob: image.blob, filename }, { share: true, isBackup: false })
       if (r === 'downloaded') show('Image saved')
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError') show('Could not share the image')
+      if ((e as Error)?.name !== 'AbortError') show('Could not share the image', { kind: 'error' })
     } finally {
-      setSharing(false)
+      setBusy(null)
     }
-  }, [image, stats, show])
+  }, [image, filename, show])
+
+  // Save: the clean image straight into the gallery, no sheet in between.
+  const save = useCallback(async () => {
+    if (!image) return
+    setBusy('save')
+    try {
+      const r = await saveImage({ blob: image.blob, filename })
+      show(r === 'gallery' ? 'Saved to your gallery' : 'Image downloaded')
+    } catch {
+      show('Could not save the image', { kind: 'error' })
+    } finally {
+      setBusy(null)
+    }
+  }, [image, filename, show])
 
   const card = (
     <div className="w-summary">
@@ -420,10 +436,20 @@ export function WrappedPage() {
         <div className="w-card-img w-card-loading" />
       )}
       <div className="w-actions" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" className="w-btn primary" disabled={!image || sharing} onClick={() => void share()}>
-          <IconShare /> Share / save image
-        </button>
-        <button type="button" className="w-btn" onClick={() => setIndex(0)}>
+        <div className="w-actions-row">
+          <button
+            type="button"
+            className="w-btn primary"
+            disabled={!image || busy !== null}
+            onClick={() => void share()}
+          >
+            <IconShare /> Share
+          </button>
+          <button type="button" className="w-btn" disabled={!image || busy !== null} onClick={() => void save()}>
+            <IconDownload /> Save
+          </button>
+        </div>
+        <button type="button" className="w-btn ghost" onClick={() => setIndex(0)}>
           Watch again
         </button>
       </div>
@@ -487,7 +513,12 @@ export function WrappedPage() {
 
   const slide = slides[Math.min(index, last)]
   return (
-    <div className={`wrapped ${slide.theme}`} role="dialog" aria-label={`Wrapped ${year}`}>
+    <div
+      className={`wrapped ${slide.theme}`}
+      style={{ '--w-accent': yearAccent(year).hex } as React.CSSProperties}
+      role="dialog"
+      aria-label={`Wrapped ${year}`}
+    >
       <div className="w-blobs" aria-hidden="true">
         <span />
         <span />

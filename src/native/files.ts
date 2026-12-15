@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 
@@ -34,4 +34,15 @@ export async function shareFileNative(file: { blob: Blob; filename: string }): P
     if (/cancel/i.test(String((e as Error)?.message ?? e))) return false
     throw e
   }
+}
+
+/** Custom native plugin (android/app/src/main/java/dev/kiste/gymtracker/MediaSaverPlugin.kt). */
+interface MediaSaverPlugin {
+  saveImage(options: { data: string; filename: string }): Promise<void>
+}
+const MediaSaver = registerPlugin<MediaSaverPlugin>('MediaSaver')
+
+/** Android: puts a PNG straight into the gallery (Pictures/Gym Tracker). */
+export async function saveImageToGallery(file: { blob: Blob; filename: string }): Promise<void> {
+  await MediaSaver.saveImage({ data: await toBase64(file.blob), filename: file.filename })
 }

@@ -577,7 +577,7 @@
 /* Final slide: same calm palette as the share image */
 .w-t-ink {
   --w-bg: #0f0f11;
-  --w-a: #ff6a3d;
+  --w-a: var(--w-accent, #ff6a3d);
   --w-b: #0f0f11;
   --w-c: #0f0f11;
 }
@@ -585,8 +585,8 @@
   opacity: 0.12;
 }
 .w-t-ink .w-btn.primary {
-  background: #ff6a3d;
-  border-color: #ff6a3d;
+  background: var(--w-accent, #ff6a3d);
+  border-color: var(--w-accent, #ff6a3d);
   color: #0f0f11;
 }
 .w-t-ink .w-btn {
@@ -597,4 +597,24 @@
   box-shadow:
     0 0 0 1px rgba(244, 241, 234, 0.12),
     0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Final slide buttons: Share + Save side by side, "Watch again" below */
+.w-actions {
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 360px);
+}
+.w-actions-row {
+  display: flex;
+  gap: 10px;
+}
+.w-actions-row .w-btn {
+  flex: 1;
+  justify-content: center;
+}
+.w-btn.ghost {
+  justify-content: center;
+  border-color: transparent;
+  opacity: 0.8;
 }

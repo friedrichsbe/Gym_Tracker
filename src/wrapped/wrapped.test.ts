@@ -71,3 +71,13 @@ describe('wrapped', () => {
     expect(personaOf(Array.from({ length: 24 }, (_, h) => (h === 21 ? 5 : 0)))).toBe('nightOwl')
   })
 })
+
+describe('yearAccent', () => {
+  it('changes every year, is stable per year, and starts with the original orange', async () => {
+    const { yearAccent, YEAR_ACCENTS } = await import('./wrapped')
+    expect(yearAccent(2026).hex).toBe('#ff6a3d')
+    expect(yearAccent(2027).hex).not.toBe(yearAccent(2026).hex)
+    expect(yearAccent(2026 + YEAR_ACCENTS.length).hex).toBe(yearAccent(2026).hex)
+    expect(yearAccent(2020).hex).toMatch(/^#[0-9a-f]{6}$/) // years before 2026 still map into the palette
+  })
+})

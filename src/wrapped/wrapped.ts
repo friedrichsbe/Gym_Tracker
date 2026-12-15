@@ -279,3 +279,23 @@ export const PERSONAS: Record<Persona, { title: string; emoji: string; text: str
   },
   nightOwl: { title: 'The Night Owl', emoji: '🦉', text: 'Empty gym, loud music, late-night PRs.' },
 }
+
+/**
+ * Accent colour of the final slide and share image. Steps through the palette year by year (2026 = orange), so
+ * pictures saved in different years are easy to tell apart in the gallery, while one year always looks the same.
+ */
+export const YEAR_ACCENTS = [
+  { name: 'Ember', hex: '#ff6a3d' },
+  { name: 'Ice', hex: '#35d0ff' },
+  { name: 'Lime', hex: '#b6f03c' },
+  { name: 'Rose', hex: '#ff5fa2' },
+  { name: 'Violet', hex: '#9d7bff' },
+  { name: 'Gold', hex: '#ffc233' },
+  { name: 'Mint', hex: '#2ee6c5' },
+  { name: 'Coral', hex: '#ff4d5e' },
+] as const
+
+export function yearAccent(year: number): (typeof YEAR_ACCENTS)[number] {
+  const n = YEAR_ACCENTS.length
+  return YEAR_ACCENTS[(((year - 2026) % n) + n) % n]
+}

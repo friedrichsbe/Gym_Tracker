@@ -147,6 +147,12 @@ export const IconShare = () => (
     <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
   </svg>
 )
+export const IconDownload = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+    <path d="M5 19h14" />
+  </svg>
+)
 export const IconTrash = () => (
   <svg {...base} width={16} height={16}>
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
