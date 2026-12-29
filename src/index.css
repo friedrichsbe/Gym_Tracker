@@ -2111,43 +2111,41 @@ input.num-input:focus {
 .superset {
   display: flex;
   flex-direction: column;
-  border: 1px solid color-mix(in srgb, var(--superset) 28%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--superset) 26%, var(--border));
   border-radius: var(--radius);
-  background: var(--bg-elevated);
-  box-shadow:
-    inset 3px 0 0 var(--superset),
-    var(--shadow-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 .superset-head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-2) 0 calc(var(--space-4) + 1px);
-  border-bottom: 1px solid color-mix(in srgb, var(--superset) 16%, var(--border));
-  background: color-mix(in srgb, var(--superset) 6%, transparent);
+  min-height: 42px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--superset) 5%, var(--surface));
 }
 .superset-title {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: var(--text-sm);
-  font-weight: 650;
+  font-weight: 600;
   color: var(--superset);
   letter-spacing: -0.005em;
 }
 .superset-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--superset);
   flex-shrink: 0;
 }
 .superset-meta {
   font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--muted);
   margin-left: auto;
   padding-right: var(--space-1);
   white-space: nowrap;
@@ -2170,7 +2168,7 @@ input.num-input:focus {
   box-shadow: none;
   background: transparent;
   margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 1px);
+  padding: var(--space-4);
   transition: background-color var(--dur-fast) var(--ease);
 }
 .superset-body > .card.exercise.in-superset + .card.exercise.in-superset {
@@ -2178,8 +2176,8 @@ input.num-input:focus {
 }
 .superset-body > .card.exercise.in-superset.current {
   border-color: transparent;
-  box-shadow: inset 3px 0 0 var(--superset);
-  background: color-mix(in srgb, var(--superset) 6%, transparent);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--superset) 4%, transparent);
   animation: none;
 }
 .superset-body > .card.exercise.in-superset + .card.exercise.in-superset.current {
@@ -2197,17 +2195,17 @@ input.num-input:focus {
   height: 22px;
   flex-shrink: 0;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--superset) 35%, transparent);
-  background: color-mix(in srgb, var(--superset) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--superset) 30%, transparent);
+  background: color-mix(in srgb, var(--superset) 8%, transparent);
   color: var(--superset);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1;
 }
 .exercise.in-superset.current .superset-badge {
   background: var(--superset);
   border-color: var(--superset);
-  color: var(--bg-elevated);
+  color: var(--surface);
 }
 .editor-row.ss {
   box-shadow: inset 2px 0 0 var(--superset);

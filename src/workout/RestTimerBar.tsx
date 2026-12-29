@@ -63,13 +63,12 @@ export function RestTimerBar({ hideManualStart = false }: { hideManualStart?: bo
   }
 
   const pct = Math.min(100, Math.max(0, ((timer.durationSec - left) / timer.durationSec) * 100))
-  const label = timer.label && timer.label !== 'Rest' ? `Rest · ${timer.label}` : 'Rest'
   return (
     <div className={`rest-row rest-bar ${over ? 'over' : ''}`} role="timer" aria-label="Rest timer">
       <div className="rest-progress" style={{ width: `${pct}%` }} aria-hidden="true" />
       <span className="rest-time num">{formatClock(left)}</span>
       <span className="rest-label" role="status">
-        {over ? 'Resume — next set' : label}
+        {over ? 'Resume — next set' : 'Rest'}
       </span>
       {!over && (
         <span className="rest-actions">
