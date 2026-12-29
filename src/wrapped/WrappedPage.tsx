@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { formatMass } from '../achievements/achievements'
 import { useSettings } from '../data/hooks'
 import type { WeightUnit } from '../domain/types'
-import { IconDownload, IconShare, IconX } from '../ui/icons'
+import { IconCheck, IconDownload, IconShare, IconX } from '../ui/icons'
 import { useToast } from '../ui/toastContext'
 import { saveImage } from './saveImage'
 import { renderShareCard } from './shareCard'
@@ -380,6 +380,9 @@ export function WrappedPage() {
   const [paused, setPaused] = useState(false)
   const [image, setImage] = useState<{ url: string; blob: Blob } | null>(null)
   const [busy, setBusy] = useState<'share' | 'save' | null>(null)
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [saveTarget, setSaveTarget] = useState<'gallery' | 'downloaded' | null>(null)
+  const savingRef = useRef(false)
 
   useEffect(() => {
     if (!stats || stats.workouts === 0) return
@@ -389,6 +392,8 @@ export function WrappedPage() {
       if (cancelled) return
       url = URL.createObjectURL(blob)
       setImage({ url, blob })
+      setSaveState('idle')
+      setSaveTarget(null)
     })
     return () => {
       cancelled = true
@@ -415,17 +420,23 @@ export function WrappedPage() {
 
   // Save: the clean image straight into the gallery, no sheet in between.
   const save = useCallback(async () => {
-    if (!image) return
+    if (!image || savingRef.current || saveState === 'saved') return
+    savingRef.current = true
     setBusy('save')
+    setSaveState('saving')
     try {
       const r = await saveImage({ blob: image.blob, filename })
-      show(r === 'gallery' ? 'Saved to your gallery' : 'Image downloaded')
+      setSaveTarget(r)
+      setSaveState('saved')
+      show(r === 'gallery' ? 'Saved to Pictures/Gym Tracker' : 'Download started')
     } catch {
+      setSaveState('idle')
       show('Could not save the image', { kind: 'error' })
     } finally {
+      savingRef.current = false
       setBusy(null)
     }
-  }, [image, filename, show])
+  }, [image, filename, saveState, show])
 
   const card = (
     <div className="w-summary">
@@ -439,16 +450,50 @@ export function WrappedPage() {
         <div className="w-actions-row">
           <button
             type="button"
-            className="w-btn primary"
+            className={`w-btn primary${busy === 'share' ? ' saving' : ''}`}
             disabled={!image || busy !== null}
             onClick={() => void share()}
           >
-            <IconShare /> Share
+            {busy === 'share' ? (
+              <>
+                <span className="w-spinner" aria-hidden="true" /> Sharing…
+              </>
+            ) : (
+              <>
+                <IconShare /> Share
+              </>
+            )}
           </button>
-          <button type="button" className="w-btn" disabled={!image || busy !== null} onClick={() => void save()}>
-            <IconDownload /> Save
+          <button
+            type="button"
+            className={`w-btn${saveState === 'saving' ? ' saving' : saveState === 'saved' ? ' saved' : ''}`}
+            disabled={!image || busy !== null || saveState === 'saved'}
+            onClick={() => void save()}
+          >
+            {saveState === 'saving' ? (
+              <>
+                <span className="w-spinner" aria-hidden="true" /> Saving…
+              </>
+            ) : saveState === 'saved' ? (
+              <>
+                <IconCheck /> Saved
+              </>
+            ) : (
+              <>
+                <IconDownload /> Save
+              </>
+            )}
           </button>
         </div>
+        {saveState !== 'idle' && (
+          <p className="w-save-status" role="status" aria-live="polite">
+            {saveState === 'saving'
+              ? 'Saving image — this may take a moment…'
+              : saveTarget === 'gallery'
+                ? 'Saved to Pictures/Gym Tracker. It may take a moment to appear in your gallery.'
+                : 'Download started. It may take a moment to appear on your device.'}
+          </p>
+        )}
         <button type="button" className="w-btn ghost" onClick={() => setIndex(0)}>
           Watch again
         </button>

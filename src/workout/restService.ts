@@ -42,3 +42,23 @@ export async function getRestSuggestion(setId: string): Promise<RestSuggestion |
   const seconds = Math.max(...exercises.map((e) => e?.defaultRestSeconds ?? settings.restDefaultSeconds))
   return { seconds, label: members.map((m) => m.performedNameSnapshot).join(' + ') }
 }
+
+/** True when this completed working set is in the middle of a superset round (another partner still has to catch up). */
+export async function isMidSupersetSet(setId: string): Promise<boolean> {
+  const set = await db.sets.get(setId)
+  if (!set || !set.isCompleted || set.setType === 'warmup') return false
+  const we = await db.workoutExercises.get(set.workoutExerciseId)
+  if (!we?.supersetGroupId) return false
+  const group = (await db.workoutExercises.where('sessionId').equals(we.sessionId).toArray()).filter(
+    (w) => w.supersetGroupId === we.supersetGroupId && w.status !== 'skipped',
+  )
+  const members = group.some((m) => m.id === we.id) ? group : [we, ...group]
+  if (members.length <= 1) return false
+  const done = async (id: string) =>
+    (await db.sets.where('workoutExerciseId').equals(id).toArray()).filter(
+      (s) => s.isCompleted && s.setType !== 'warmup',
+    ).length
+  const mine = await done(we.id)
+  for (const m of members) if (m.id !== we.id && (await done(m.id)) < mine) return true
+  return false
+}

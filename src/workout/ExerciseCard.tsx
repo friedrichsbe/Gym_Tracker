@@ -32,7 +32,9 @@ interface Props {
   isLast: boolean
   /** Part of a superset: up/down and "do next" then only reorder inside it (the frame's menu moves the whole superset). */
   inSuperset: boolean
-  /** The exercise currently being worked on; gets an animated accent border. */
+  /** Letter badge inside a superset (e.g. "A", "B", "C"). */
+  supersetBadge?: string
+  /** The exercise currently being worked on; gets an accent highlight. */
   isCurrent: boolean
   /** The exercise below could be paired with this one. */
   canLinkNext: boolean
@@ -49,6 +51,7 @@ export function ExerciseCard({
   isFirst,
   isLast,
   inSuperset,
+  supersetBadge,
   isCurrent,
   canLinkNext,
   canDoNext,
@@ -71,12 +74,19 @@ export function ExerciseCard({
 
   return (
     <section
-      className={`card exercise ${skipped ? 'skipped' : ''} ${we.isForeign ? 'foreign' : ''} ${isCurrent && !skipped ? 'current' : ''}`}
+      className={`card exercise ${inSuperset ? 'in-superset' : ''} ${skipped ? 'skipped' : ''} ${we.isForeign ? 'foreign' : ''} ${isCurrent && !skipped ? 'current' : ''}`}
       aria-label={we.performedNameSnapshot}
     >
       <div className="exercise-head">
         <div className="grow stack tight">
-          <h3 className="exercise-name">{we.performedNameSnapshot}</h3>
+          <h3 className="exercise-name">
+            {supersetBadge && (
+              <span className="superset-badge" aria-hidden="true">
+                {supersetBadge}
+              </span>
+            )}
+            <span>{we.performedNameSnapshot}</span>
+          </h3>
           {(substituted || we.isForeign || skipped) && (
             <div className="chip-row">
               {substituted && (

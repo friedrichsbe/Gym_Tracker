@@ -449,6 +449,37 @@
 .w-btn:disabled {
   opacity: 0.5;
 }
+.w-btn.saving {
+  opacity: 1;
+  cursor: wait;
+}
+.w-btn.saved {
+  opacity: 1;
+  cursor: default;
+  border-color: #1ed760;
+  color: #1ed760;
+  background: rgba(30, 215, 96, 0.14);
+}
+.w-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: w-spin 0.7s linear infinite;
+}
+@keyframes w-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.w-save-status {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-align: center;
+  color: rgba(244, 241, 234, 0.82);
+}
 
 /* Entrance animations */
 .w-in,
@@ -592,6 +623,11 @@
 .w-t-ink .w-btn {
   border-color: rgba(244, 241, 234, 0.3);
   color: #f4f1ea;
+}
+.w-t-ink .w-btn.saved {
+  border-color: #1ed760;
+  color: #1ed760;
+  background: rgba(30, 215, 96, 0.14);
 }
 .w-t-ink .w-card-img {
   box-shadow:

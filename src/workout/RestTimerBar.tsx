@@ -27,7 +27,7 @@ function beep() {
 const OVER_BANNER_MS = 4000
 
 /** Rest countdown inside the sticky workout bar. Always dismissible, never blocks logging. */
-export function RestTimerBar() {
+export function RestTimerBar({ hideManualStart = false }: { hideManualStart?: boolean }) {
   const timer = useRestTimer()
   const settings = useSettings()
   const now = useNow(250)
@@ -52,7 +52,7 @@ export function RestTimerBar() {
   }, [timer, over])
 
   if (!timer) {
-    if (settings.restAutoStart) return null
+    if (settings.restAutoStart || hideManualStart) return null
     return (
       <div className="rest-row">
         <button type="button" className="btn small" onClick={() => startRest(settings.restDefaultSeconds, 'Rest')}>
@@ -63,12 +63,13 @@ export function RestTimerBar() {
   }
 
   const pct = Math.min(100, Math.max(0, ((timer.durationSec - left) / timer.durationSec) * 100))
+  const label = timer.label && timer.label !== 'Rest' ? `Rest · ${timer.label}` : 'Rest'
   return (
     <div className={`rest-row rest-bar ${over ? 'over' : ''}`} role="timer" aria-label="Rest timer">
       <div className="rest-progress" style={{ width: `${pct}%` }} aria-hidden="true" />
       <span className="rest-time num">{formatClock(left)}</span>
       <span className="rest-label" role="status">
-        {over ? 'Resume — next set' : 'Rest'}
+        {over ? 'Resume — next set' : label}
       </span>
       {!over && (
         <span className="rest-actions">

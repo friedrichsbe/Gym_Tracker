@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../data/db'
 import { updateSettings } from '../data/settings'
 import { createCustomExercise, updateExercise } from '../exercises/exerciseService'
-import { getRestSuggestion } from './restService'
+import { getRestSuggestion, isMidSupersetSet } from './restService'
 import { adjustRest, formatClock, remainingSeconds, resetRestTimerForTests, startRest, stopRest } from './restTimer'
 import {
   addExercise,
@@ -62,19 +62,23 @@ describe('rest suggestions', () => {
     const a1 = (await t.view())[0].sets[0]
     await completeSet(a1.id, { weightValue: 20, reps: 10 })
     expect(await getRestSuggestion(a1.id)).toBeNull()
+    expect(await isMidSupersetSet(a1.id)).toBe(true)
     // B completes the round -> rest for the pair.
     const b1 = (await t.view())[1].sets[0]
     await completeSet(b1.id, { weightValue: 30, reps: 10 })
     expect(await getRestSuggestion(b1.id)).toEqual({ seconds: 100, label: 'A + B' })
+    expect(await isMidSupersetSet(b1.id)).toBe(false)
     // Round 2 starts with A again: still no rest.
     await addSet((await t.view())[0].we.id)
     const a2 = (await t.view())[0].sets[1]
     await completeSet(a2.id, { weightValue: 20, reps: 10 })
     expect(await getRestSuggestion(a2.id)).toBeNull()
+    expect(await isMidSupersetSet(a2.id)).toBe(true)
     // The exercise outside the superset behaves normally.
     const c = (await t.view())[2].sets[0]
     await completeSet(c.id, { weightValue: 10, reps: 10 })
     expect((await getRestSuggestion(c.id))?.label).toBe('C')
+    expect(await isMidSupersetSet(c.id)).toBe(false)
   })
 
   it('ignores skipped superset members', async () => {

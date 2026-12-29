@@ -5,8 +5,8 @@ import { IconCheck } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 import { useToast } from '../ui/toastContext'
 import { useSettings } from '../data/hooks'
-import { getRestSuggestion } from './restService'
-import { startRest } from './restTimer'
+import { isMidSupersetSet, getRestSuggestion } from './restService'
+import { startRest, stopRest } from './restTimer'
 import { SetDetailsFields } from './SetDetailsFields'
 import { completeSet, deleteSet, restoreSet, toggleSide, uncompleteSet, updateSet } from './workoutService'
 
@@ -30,7 +30,12 @@ export function SetRow({ set, label, unilateral = false }: { set: SetRecord; lab
   const [menu, setMenu] = useState(false)
   const unit = set.weightUnit
   // Rest timer: only after working sets, and in a superset only after the last member of the round.
+  // Completing a mid-round superset set clears any stale timer so no pause shows between paired exercises.
   const startRestAfter = async () => {
+    if (await isMidSupersetSet(set.id)) {
+      stopRest()
+      return
+    }
     if (!settings.restAutoStart) return
     const rest = await getRestSuggestion(set.id)
     if (rest) startRest(rest.seconds, rest.label)

@@ -8,7 +8,7 @@ import { loadCardio } from '../cardio/cardioService'
 import { useDayTypes, useRoutines } from '../data/hooks'
 import { formatDate, formatDurationShort, formatTime, formatVolume } from '../ui/format'
 import { SupersetFrame } from '../workout/SupersetFrame'
-import { toBlocks } from '../workout/supersets'
+import { supersetLetter, toBlocks } from '../workout/supersets'
 import {
   IconCalendar,
   IconCheck,
@@ -230,15 +230,24 @@ export function SessionDetailPage() {
           </header>
           <div className="zone-body" id="zone-body-strength" hidden={collapsed.strength}>
             {toBlocks(shown, (p) => p.we.supersetGroupId).map((block) => {
-              const cards = block.map(({ we, sets }) => (
+              const inSuperset = block.length > 1
+              const rounds = inSuperset ? Math.max(...block.map((p) => p.sets.filter((s) => s.isCompleted).length)) : 0
+              const cards = block.map(({ we, sets }, mi) => (
                 <section
                   key={we.id}
-                  className={`card stack exercise ${we.isForeign ? 'foreign' : ''}`}
+                  className={`card stack exercise ${inSuperset ? 'in-superset' : ''} ${we.isForeign ? 'foreign' : ''}`}
                   aria-label={we.performedNameSnapshot}
                 >
                   <div className="exercise-head">
                     <div className="stack tight grow">
-                      <h3 className="exercise-name">{we.performedNameSnapshot}</h3>
+                      <h3 className="exercise-name">
+                        {inSuperset && (
+                          <span className="superset-badge" aria-hidden="true">
+                            {supersetLetter(mi)}
+                          </span>
+                        )}
+                        <span>{we.performedNameSnapshot}</span>
+                      </h3>
                       <div className="chip-row">
                         {we.isForeign && (
                           <span className="tag foreign">Outside {session.dayTypeNameSnapshot ?? 'plan'}</span>
@@ -287,8 +296,12 @@ export function SessionDetailPage() {
                   </button>
                 </section>
               ))
-              return block.length > 1 ? (
-                <SupersetFrame key={block[0].we.id} size={block.length}>
+              return inSuperset ? (
+                <SupersetFrame
+                  key={block[0].we.id}
+                  size={block.length}
+                  meta={rounds > 0 ? `${rounds} ${rounds === 1 ? 'round' : 'rounds'}` : undefined}
+                >
                   {cards}
                 </SupersetFrame>
               ) : (

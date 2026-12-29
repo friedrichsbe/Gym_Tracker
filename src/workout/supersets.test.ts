@@ -29,7 +29,16 @@ import {
   unlinkSuperset,
 } from './workoutService'
 import { exerciseStats, loadStatsData } from '../analytics/analytics'
-import { moveBlock, moveBlockNext, normalizeGroupIds, supersetLabel, toBlocks } from './supersets'
+import {
+  moveBlock,
+  moveBlockNext,
+  normalizeGroupIds,
+  supersetLabel,
+  supersetLetter,
+  supersetNextMember,
+  supersetRoundProgress,
+  toBlocks,
+} from './supersets'
 
 let n = 0
 const ids = () => `new-${++n}`
@@ -89,6 +98,43 @@ describe('superset helpers', () => {
     expect(next(1, [items[2], items[5], items[1]])).toBe('CBF')
     // Nothing started yet: to the top.
     expect(next(2, [items[2], items[3], items[5]])).toBe('FCD')
+  })
+
+  it('tracks letters, next member and round progress', () => {
+    expect([supersetLetter(0), supersetLetter(1), supersetLetter(2)]).toEqual(['A', 'B', 'C'])
+    const make = (name: string, done: number, total: number, status = 'pending') => ({
+      name,
+      status,
+      sets: Array.from({ length: total }, (_, i) => ({ isCompleted: i < done, setType: 'working' })),
+    })
+    const pick = (b: ReturnType<typeof make>[]) =>
+      supersetNextMember(
+        b,
+        (m) => m.status,
+        (m) => m.sets,
+      )?.name ?? null
+    const prog = (b: ReturnType<typeof make>[]) =>
+      supersetRoundProgress(
+        b,
+        (m) => m.status,
+        (m) => m.sets,
+      )
+
+    const start = [make('A', 0, 3), make('B', 0, 3)]
+    expect(pick(start)).toBe('A')
+    expect(prog(start)).toEqual({ current: 1, total: 3, completed: 0, midRound: false })
+
+    const mid = [make('A', 1, 3), make('B', 0, 3)]
+    expect(pick(mid)).toBe('B')
+    expect(prog(mid)).toEqual({ current: 1, total: 3, completed: 0, midRound: true })
+
+    const roundDone = [make('A', 1, 3), make('B', 1, 3)]
+    expect(pick(roundDone)).toBe('A')
+    expect(prog(roundDone)).toEqual({ current: 2, total: 3, completed: 1, midRound: false })
+
+    const finished = [make('A', 3, 3), make('B', 3, 3)]
+    expect(pick(finished)).toBeNull()
+    expect(prog(finished)).toEqual({ current: 3, total: 3, completed: 3, midRound: false })
   })
 })
 

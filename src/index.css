@@ -1646,7 +1646,7 @@ details > .preset-list {
   flex-direction: column;
   gap: var(--space-2);
   align-items: center;
-  z-index: 40;
+  z-index: 1100;
   pointer-events: none;
 }
 .toast {
@@ -2111,35 +2111,103 @@ input.num-input:focus {
 .superset {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--superset) 30%, var(--border));
-  border-radius: calc(var(--radius) + 4px);
-  background: color-mix(in srgb, var(--superset) 5%, transparent);
-}
-.superset > .card {
-  box-shadow: var(--shadow-sm);
+  border: 1px solid color-mix(in srgb, var(--superset) 28%, var(--border));
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow:
+    inset 3px 0 0 var(--superset),
+    var(--shadow-sm);
+  overflow: hidden;
 }
 .superset-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-1) var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-2) 0 calc(var(--space-4) + 1px);
+  border-bottom: 1px solid color-mix(in srgb, var(--superset) 16%, var(--border));
+  background: color-mix(in srgb, var(--superset) 6%, transparent);
 }
-.tag.superset-tag {
-  border-color: color-mix(in srgb, var(--superset) 45%, transparent);
+.superset-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--superset);
+  letter-spacing: -0.005em;
+}
+.superset-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--superset);
+  flex-shrink: 0;
+}
+.superset-meta {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-left: auto;
+  padding-right: var(--space-1);
+  white-space: nowrap;
+}
+.superset-menu {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--space-1);
+}
+.superset-head:not(:has(.superset-meta)) .superset-menu {
+  margin-left: auto;
+}
+.superset-body {
+  display: flex;
+  flex-direction: column;
+}
+.superset-body > .card.exercise.in-superset {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 1px);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.superset-body > .card.exercise.in-superset + .card.exercise.in-superset {
+  border-top: 1px solid var(--border);
+}
+.superset-body > .card.exercise.in-superset.current {
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--superset);
+  background: color-mix(in srgb, var(--superset) 6%, transparent);
+  animation: none;
+}
+.superset-body > .card.exercise.in-superset + .card.exercise.in-superset.current {
+  border-top-color: var(--border);
+}
+.exercise-name:has(> .superset-badge) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.superset-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--superset) 35%, transparent);
   background: color-mix(in srgb, var(--superset) 10%, transparent);
   color: var(--superset);
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
 }
-.superset-next {
-  margin-left: auto;
-  color: var(--superset);
-  font-weight: 600;
+.exercise.in-superset.current .superset-badge {
+  background: var(--superset);
+  border-color: var(--superset);
+  color: var(--bg-elevated);
 }
 .editor-row.ss {
   box-shadow: inset 2px 0 0 var(--superset);
@@ -3900,8 +3968,8 @@ details > .preset-grid {
   min-height: 32px;
 }
 .content.live .superset {
-  padding: var(--space-2);
-  gap: var(--space-2);
+  padding: 0;
+  gap: 0;
 }
 .content.live .btn.big {
   min-height: 46px;
@@ -4683,17 +4751,8 @@ details > .preset-grid {
   --bar: #06b6d4;
 }
 
-/* ⋯ menu of a superset as a whole, top right of the frame */
-.superset:has(> .superset-head > .superset-more) {
-  position: relative;
-}
-.superset-head:has(> .superset-more) {
-  padding-right: 36px;
-}
+/* ⋯ menu of a superset as a whole, aligned cleanly inside the header */
 .superset-more {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
   color: var(--superset);
 }
 
