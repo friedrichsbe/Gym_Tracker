@@ -2183,24 +2183,38 @@ input.num-input:focus {
 .superset-body > .card.exercise.in-superset + .card.exercise.in-superset.current {
   border-top-color: var(--border);
 }
-.exercise-name:has(> .superset-badge) {
+.exercise-name:has(> .exercise-badge, > .superset-badge) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
+.exercise-badge,
 .superset-badge {
   display: inline-grid;
   place-items: center;
-  width: 22px;
+  min-width: 22px;
   height: 22px;
+  padding: 0 5px;
   flex-shrink: 0;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--superset) 30%, transparent);
-  background: color-mix(in srgb, var(--superset) 8%, transparent);
-  color: var(--superset);
   font-size: 11px;
   font-weight: 650;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.exercise-badge {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.exercise.current:not(.in-superset) .exercise-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.superset-badge {
+  border: 1px solid color-mix(in srgb, var(--superset) 30%, transparent);
+  background: color-mix(in srgb, var(--superset) 8%, transparent);
+  color: var(--superset);
 }
 .exercise.in-superset.current .superset-badge {
   background: var(--superset);

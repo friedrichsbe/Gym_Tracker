@@ -165,7 +165,8 @@ export function ActiveWorkout({ sessionId }: { sessionId: string }) {
               isFirst={inSuperset ? mi === 0 : bi === 0}
               isLast={inSuperset ? mi === block.length - 1 : bi === blocks.length - 1}
               inSuperset={inSuperset}
-              supersetBadge={inSuperset ? supersetLetter(mi) : undefined}
+              orderBadge={inSuperset ? undefined : String(bi + 1)}
+              supersetBadge={inSuperset ? `${bi + 1}${supersetLetter(mi)}` : undefined}
               isCurrent={view.we.id === currentId}
               canLinkNext={!!next && (gid === null || next.we.supersetGroupId !== gid)}
               canDoNext={inSuperset ? movesOnDoNext(block, mi, () => null) : blockMovesOnDoNext}

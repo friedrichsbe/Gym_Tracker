@@ -32,7 +32,9 @@ interface Props {
   isLast: boolean
   /** Part of a superset: up/down and "do next" then only reorder inside it (the frame's menu moves the whole superset). */
   inSuperset: boolean
-  /** Letter badge inside a superset (e.g. "A", "B", "C"). */
+  /** Optional exercise number badge shown left of the name (e.g. "1", "2"). */
+  orderBadge?: string
+  /** Superset badge shown left of the name (e.g. "2A", "2B"). */
   supersetBadge?: string
   /** The exercise currently being worked on; gets an accent highlight. */
   isCurrent: boolean
@@ -51,6 +53,7 @@ export function ExerciseCard({
   isFirst,
   isLast,
   inSuperset,
+  orderBadge,
   supersetBadge,
   isCurrent,
   canLinkNext,
@@ -80,11 +83,15 @@ export function ExerciseCard({
       <div className="exercise-head">
         <div className="grow stack tight">
           <h3 className="exercise-name">
-            {supersetBadge && (
-              <span className="superset-badge" aria-hidden="true">
+            {supersetBadge ? (
+              <span className="superset-badge num" aria-hidden="true">
                 {supersetBadge}
               </span>
-            )}
+            ) : orderBadge ? (
+              <span className="exercise-badge num" aria-hidden="true">
+                {orderBadge}
+              </span>
+            ) : null}
             <span>{we.performedNameSnapshot}</span>
           </h3>
           {(substituted || we.isForeign || skipped) && (
